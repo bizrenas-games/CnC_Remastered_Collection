@@ -496,6 +496,7 @@ extern "C" __declspec(dllexport) unsigned int __cdecl CNC_Version(unsigned int v
 **************************************************************************************************/
 extern "C" __declspec(dllexport) void __cdecl CNC_Init(const char *command_line, CNC_Event_Callback_Type event_callback)
 {
+	__asm { push ebx }
 	DLLExportClass::Set_Content_Directory(NULL);
 	
 	DLL_Startup(command_line);
@@ -503,6 +504,7 @@ extern "C" __declspec(dllexport) void __cdecl CNC_Init(const char *command_line,
 	DLLExportClass::Set_Event_Callback( event_callback );
 
 	DLLExportClass::Init();
+	__asm { pop ebx }
 }
 
 
