@@ -1968,10 +1968,34 @@ int BuildingClass::Exit_Object(TechnoClass * base)
 			} else {
 				AircraftClass * air = (AircraftClass *)base;
 
-				if (Cell_X(Coord_Cell(Center_Coord())) - Map.MapCellX < Map.MapCellWidth/2) {
-					cell = XY_Cell(Map.MapCellX-1, Random_Pick(0, Map.MapCellHeight-1)+Map.MapCellY);
+				CELL bcell = Coord_Cell(Center_Coord());
+				int bx = Cell_X(bcell);
+				int by = Cell_Y(bcell);
+				int dist_left = bx - Map.MapCellX;
+				int dist_right = (Map.MapCellX + Map.MapCellWidth - 1) - bx;
+				int dist_top = by - Map.MapCellY;
+				int dist_bottom = (Map.MapCellY + Map.MapCellHeight - 1) - by;
+				int min_dist = min(min(dist_left, dist_right), min(dist_top, dist_bottom));
+				int min_x = Map.MapCellX;
+				int max_x = Map.MapCellX + Map.MapCellWidth - 1;
+				int min_y = Map.MapCellY;
+				int max_y = Map.MapCellY + Map.MapCellHeight - 1;
+				if (min_dist == dist_left) {
+					int sy = min(max(by + Random_Pick(-3, 3), min_y), max_y);
+					int sx = max(Map.MapCellX - 1, 0);
+					cell = XY_Cell(sx, sy);
+				} else if (min_dist == dist_right) {
+					int sy = min(max(by + Random_Pick(-3, 3), min_y), max_y);
+					int sx = min(Map.MapCellX + Map.MapCellWidth, MAP_CELL_W - 1);
+					cell = XY_Cell(sx, sy);
+				} else if (min_dist == dist_top) {
+					int sx = min(max(bx + Random_Pick(-3, 3), min_x), max_x);
+					int sy = max(Map.MapCellY - 1, 0);
+					cell = XY_Cell(sx, sy);
 				} else {
-					cell = XY_Cell(Map.MapCellX+Map.MapCellWidth, Random_Pick(0, Map.MapCellHeight-1)+Map.MapCellY);
+					int sx = min(max(bx + Random_Pick(-3, 3), min_x), max_x);
+					int sy = min(Map.MapCellY + Map.MapCellHeight, MAP_CELL_H - 1);
+					cell = XY_Cell(sx, sy);
 				}
 				ScenarioInit++;
 				if (air->Unlimbo(Cell_Coord(cell), DIR_N)) {
