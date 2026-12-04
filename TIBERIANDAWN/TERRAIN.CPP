@@ -570,6 +570,27 @@ void TerrainClass::AI(void)
 				/*
 				** If it's barnacled, see if it's pulsing and spore-ing
 				*/
+				if (Class->IsTiberiumSpawn && Special.IsTSpread && Frame > 0 && (Frame % (5 * TICKS_PER_SECOND)) == 0) {
+					CELL base = Coord_Cell(Sort_Y());
+					if (Map.In_Radar(base)) {
+						int count = Random_Pick(1, 5);
+						int spawned = 0;
+						FacingType offset = Random_Pick(FACING_N, FACING_NW);
+						for (FacingType f = FACING_N; f < FACING_COUNT && spawned < count; f++) {
+							CellClass * newcell = Map[base].Adjacent_Cell(f + offset);
+							if (newcell && newcell->Cell_Object() == NULL && newcell->Land_Type() == LAND_CLEAR && newcell->Overlay == OVERLAY_NONE) {
+								if (newcell->TType != TEMPLATE_BRIDGE1 &&
+									newcell->TType != TEMPLATE_BRIDGE2 &&
+									newcell->TType != TEMPLATE_BRIDGE3 &&
+									newcell->TType != TEMPLATE_BRIDGE4) {
+									new OverlayClass(Random_Pick(OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12), newcell->Cell_Number());
+									newcell->OverlayData = Random_Pick(2, 5);
+									spawned++;
+								}
+							}
+						}
+					}
+				}
 				if (IsSporing) {
 					if (Fetch_Stage() >= Get_Build_Frame_Count(Class->Get_Image_Data())-1) {
 						Explosion_Damage(Sort_Y(), 5, NULL, WARHEAD_SPORE);

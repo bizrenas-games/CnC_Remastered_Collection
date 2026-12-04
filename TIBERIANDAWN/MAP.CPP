@@ -902,129 +902,63 @@ void MapClass::Logic(void)
 	**	Bail early if there is no allowed growth or spread of Tiberium.
 	*/
 	if (!Special.IsTGrowth && !Special.IsTSpread) return;
+	if (Frame <= 0) return;
 
 	/*
-	**	Scan another block of the map in order to accumulate the potential
-	**	Tiberium cells that can grow or spread.
+	**	Tiberium grows every 1 minute: 50% chance 0, 50% chance 1..3 stages.
 	*/
-	int subcount = 30;
-	int index;
-	for (index = TiberiumScan; index < MAP_CELL_TOTAL; index++) {
-		CELL cell = index;
-		if (!IsForwardScan) cell = (MAP_CELL_TOTAL-1) - index;
-		CellClass *ptr = &(*this)[cell];
-
-		if (Special.IsTGrowth && ptr->Land_Type() == LAND_TIBERIUM && ptr->OverlayData < 11) {
-			if (TiberiumGrowthCount < sizeof(TiberiumGrowth)/sizeof(TiberiumGrowth[0])) {
-				TiberiumGrowth[TiberiumGrowthCount++] = cell;
-			} else {
-				TiberiumGrowth[Random_Pick(0, TiberiumGrowthCount-1)] = cell;
-			}
-		}
-
-		/*
-		**	Heavy Tiberium growth can spread.
-		*/
-		TerrainClass * terrain = ptr->Cell_Terrain();
-		if (Special.IsTSpread &&
-			(ptr->Land_Type() == LAND_TIBERIUM && ptr->OverlayData > 6) ||
-			(terrain && terrain->Class->IsTiberiumSpawn)) {
-
-			int tries = 1;
-			if (terrain) tries = 3;
-			for (int i = 0; i < tries; i++) {
-				if (TiberiumSpreadCount < sizeof(TiberiumSpread)/sizeof(TiberiumSpread[0])) {
-					TiberiumSpread[TiberiumSpreadCount++] = cell;
-				} else {
-					TiberiumSpread[Random_Pick(0, TiberiumSpreadCount-1)] = cell;
+	if (Special.IsTGrowth && (Frame % TICKS_PER_MINUTE) == 0) {
+		for (CELL cell = 0; cell < MAP_CELL_TOTAL; cell++) {
+			CellClass * cellptr = &(*this)[cell];
+			if (cellptr->Land_Type() == LAND_TIBERIUM && cellptr->OverlayData < 11) {
+				if (Random_Pick(0, 1) == 1) {
+					int delta = Random_Pick(0, 3);
+					cellptr->OverlayData = MIN(cellptr->OverlayData + delta, 11);
+					cellptr->Redraw_Objects();
 				}
 			}
 		}
-		subcount--;
-		if (!subcount) break;
 	}
-	TiberiumScan = index;
 
-	if (TiberiumScan >= MAP_CELL_TOTAL) {
-		int tries = 1;
-		if (Special.IsTFast || GameToPlay != GAME_NORMAL) tries = 2;
-		
-		/*
-		** Use the Tiberium setting as a multiplier on growth rate. ST - 7/1/2020 3:05PM
-		*/
-		if (GameToPlay == GAME_GLYPHX_MULTIPLAYER) {
-			if (MPlayerTiberium > 1) {
-				tries += (MPlayerTiberium - 1) << 1;
+	/*
+	**	Only fully grown Tiberium (OverlayData >= 11) spreads every 2 minutes to 1 adjacent cell (2% chance).
+	*/
+	if (Special.IsTSpread && (Frame % (2 * TICKS_PER_MINUTE)) == 0) {
+		CELL spread_cells[MAP_CELL_TOTAL];
+		int spread_count = 0;
+		for (CELL cell = 0; cell < MAP_CELL_TOTAL; cell++) {
+			CellClass * cellptr = &(*this)[cell];
+			if (cellptr->Land_Type() == LAND_TIBERIUM && cellptr->OverlayData >= 11) {
+				spread_cells[spread_count++] = cell;
 			}
 		}
-		TiberiumScan = 0;
-		IsForwardScan = (IsForwardScan == false);
+		for (int i = 0; i < spread_count; i++) {
+			if (Random_Pick(0, 9999) >= 200) continue;
+			CELL cell = spread_cells[i];
+			if (Map.In_Radar(cell)) {
+				FacingType offset = Random_Pick(FACING_N, FACING_NW);
+				for (FacingType index = FACING_N; index < FACING_COUNT; index++) {
+					CellClass * newcell = (*this)[cell].Adjacent_Cell(index + offset);
+					if (newcell && newcell->Cell_Object() == NULL && newcell->Land_Type() == LAND_CLEAR && newcell->Overlay == OVERLAY_NONE) {
+						bool found = false;
+						switch (newcell->TType) {
+							case TEMPLATE_BRIDGE1:
+							case TEMPLATE_BRIDGE2:
+							case TEMPLATE_BRIDGE3:
+							case TEMPLATE_BRIDGE4:
+								break;
 
-		/*
-		**	Growth logic.
-		*/
-		if (TiberiumGrowthCount) {
-			for (int i = 0; i < tries; i++) {
-				int pick = Random_Pick(0, TiberiumGrowthCount-1);
-				CELL cell = TiberiumGrowth[pick];
-				CellClass * newcell = &(*this)[cell];
-				if (newcell->Land_Type() == LAND_TIBERIUM && newcell->OverlayData < 12-1) {
-					newcell->OverlayData++;
-				}
-				TiberiumGrowth[pick] = TiberiumGrowth[TiberiumGrowthCount - 1];
-				TiberiumGrowthCount--;
-				if (TiberiumGrowthCount <= 0) {
-					break;
-				}
-			}
-		}
-		TiberiumGrowthCount = 0;
-
-		/*
-		**	Spread logic.
-		*/
-		if (TiberiumSpreadCount) {
-			for (int i = 0; i < tries; i++) {
-				int pick = Random_Pick(0, TiberiumSpreadCount-1);
-				CELL cell = TiberiumSpread[pick];
-
-				/*
-				**	Find a pseudo-random adjacent cell that doesn't contain any tiberium.
-				*/
-				if (Map.In_Radar(cell)) {
-					FacingType offset = Random_Pick(FACING_N, FACING_NW);
-					for (FacingType index = FACING_N; index < FACING_COUNT; index++) {
-						CellClass *newcell = (*this)[cell].Adjacent_Cell(index+offset);
-
-						if (newcell && newcell->Cell_Object() == NULL && newcell->Land_Type() == LAND_CLEAR && newcell->Overlay == OVERLAY_NONE) {
-							bool found = false;
-
-							switch (newcell->TType) {
-								case TEMPLATE_BRIDGE1:
-								case TEMPLATE_BRIDGE2:
-								case TEMPLATE_BRIDGE3:
-								case TEMPLATE_BRIDGE4:
-									break;
-
-								default:
-									found = true;
-									new OverlayClass(Random_Pick(OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12), newcell->Cell_Number());
-									newcell->OverlayData = 1;
-									break;
-
-							}
-							if (found) break;
+							default:
+								found = true;
+								new OverlayClass(Random_Pick(OVERLAY_TIBERIUM1, OVERLAY_TIBERIUM12), newcell->Cell_Number());
+								newcell->OverlayData = 1;
+								break;
 						}
+						if (found) break;
 					}
 				}
-				TiberiumSpread[pick] = TiberiumSpread[TiberiumSpreadCount - 1];
-				TiberiumSpreadCount--;
-				if (TiberiumSpreadCount <= 0) {
-					break;
-				}
 			}
 		}
-		TiberiumSpreadCount = 0;
 	}
 }
 
