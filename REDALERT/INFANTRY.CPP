@@ -4101,7 +4101,7 @@ void InfantryClass::Movement_AI(void)
 
 				if (Can_Enter_Cell(acell) != MOVE_OK) {
 
-					if ((Mission == MISSION_MOVE || Mission == MISSION_ENTER) && !IsTethered /*&& House->IsHuman*/ && Distance(NavCom) < Rule.CloseEnoughDistance) {
+					if (Mission == MISSION_MOVE && !IsTethered /*&& House->IsHuman*/ && Distance(NavCom) < Rule.CloseEnoughDistance) {
 						Assign_Destination(TARGET_NONE);
 					} else {
 
