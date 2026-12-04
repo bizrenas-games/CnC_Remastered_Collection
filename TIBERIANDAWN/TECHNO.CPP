@@ -2364,6 +2364,9 @@ BulletClass * TechnoClass::Fire_At(TARGET target, int which)
 			IsInRecoilState = true;
 		}
 		Arm = Rearm_Delay(IsSecondShot);
+		if (IsSecondShot && which != 0 && tclass.Secondary != WEAPON_NONE) {
+			Arm = ((int)Weapons[tclass.Secondary].ROF * House->ROFBias) + 3;
+		}
 		if (tclass.IsTwoShooter) {
 			IsSecondShot = (IsSecondShot == false);
 		}
