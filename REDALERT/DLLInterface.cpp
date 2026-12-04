@@ -1657,6 +1657,33 @@ bool Debug_Write_Shape(const char *file_name, void const * shapefile, int shapen
 
 
 
+static void DLL_Process_Transport_Deploy_Key(void)
+{
+	static bool was_d_down = false;
+
+	bool shift_only =
+		PlayerPtr != NULL &&
+		DLLExportClass::Get_Input_Key_State(KN_LSHIFT) &&
+		!DLLExportClass::Get_Input_Key_State(KN_LCTRL) &&
+		!DLLExportClass::Get_Input_Key_State(KN_LALT);
+	bool d_down = shift_only && ((GetAsyncKeyState('D') & 0x8000) != 0);
+
+	if (d_down && !was_d_down) {
+		for (int i = 0; i < CurrentObject.Count(); i++) {
+			ObjectClass * obj = CurrentObject[i];
+			if (obj == NULL || !obj->IsActive || obj->Owner() != PlayerPtr->Class->House) continue;
+			if (obj->What_Am_I() == RTTI_UNIT || obj->What_Am_I() == RTTI_AIRCRAFT || obj->What_Am_I() == RTTI_VESSEL) {
+				FootClass * foot = (FootClass *)obj;
+				if (foot->Is_Something_Attached()) {
+					foot->Assign_Mission(MISSION_UNLOAD);
+				}
+			}
+		}
+	}
+	was_d_down = d_down;
+}
+
+
 /**************************************************************************************************
 * CNC_Advance_Instance -- Process one logic frame
 *
@@ -1730,6 +1757,7 @@ extern "C" __declspec(dllexport) bool __cdecl CNC_Advance_Instance(uint64 player
 		int x = 0;
 		int y = 0;
 		Map.Input(input, x, y);
+		DLL_Process_Transport_Deploy_Key();
 		//if (input) {
 		//	Keyboard_Process(input);
 		//}
