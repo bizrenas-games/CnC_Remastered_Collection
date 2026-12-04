@@ -2761,7 +2761,7 @@ int UnitClass::Mission_Harvest(void)
 						Assign_Destination(ArchiveTarget);
 					} else {
 						Status = GOINGTOIDLE;
-						return(TICKS_PER_SECOND*15);
+						return(TICKS_PER_SECOND * 5);
 					}
 				}
 			}
@@ -2857,8 +2857,8 @@ int UnitClass::Mission_Harvest(void)
 			return(1);
 
 		case GOINGTOIDLE:
-			Assign_Mission(MISSION_GUARD);
-			break;
+			Status = LOOKING;
+			return(TICKS_PER_SECOND * 5);
 
 	}
 	return(TICKS_PER_SECOND);
