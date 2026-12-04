@@ -316,7 +316,7 @@ bool FootClass::Mark(MarkType mark)
 				break;
 
 			case MARK_DOWN:
-				if (What_Am_I() != RTTI_AIRCRAFT || !((AircraftClass*)this)->Class->IsFixedWing) {
+				if (What_Am_I() != RTTI_AIRCRAFT || (!((AircraftClass*)this)->Class->IsFixedWing && ((AircraftClass*)this)->In_Which_Layer() == LAYER_GROUND)) {
 					Map.Place_Down(cell, this);
 				}
 				break;
