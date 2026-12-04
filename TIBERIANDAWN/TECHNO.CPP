@@ -1920,6 +1920,9 @@ void TechnoClass::AI(void)
 				*/
 				case UNCLOAKING:
 					Mark(MARK_CHANGE);
+		if (Cloak != UNCLOAKED) {
+			Do_Uncloak();
+		}
 					if (Visual_Character(true) == VISUAL_NORMAL) {
 						CloakingDevice.Set_Rate(UNCLOAK_VIS_TIME);
 						CloakingDevice.Set_Stage(0);	// re-start the stage counter
@@ -1934,6 +1937,9 @@ void TechnoClass::AI(void)
 				*/
 				case CLOAKING:
 					Mark(MARK_CHANGE);
+		if (Cloak != UNCLOAKED) {
+			Do_Uncloak();
+		}
 					switch (Visual_Character(true)) {
 
 						/*
@@ -1987,6 +1993,9 @@ void TechnoClass::AI(void)
 					if (Is_Owned_By_Player()) {
 					//if (IsOwnedByPlayer) {
 						Mark(MARK_CHANGE);
+		if (Cloak != UNCLOAKED) {
+			Do_Uncloak();
+		}
 					}
 					break;
 			}
@@ -2018,6 +2027,9 @@ void TechnoClass::AI(void)
 	if (What_Am_I() != RTTI_BUILDING) {
 		if (StageClass::Graphic_Logic() || Time_To_Redraw()) {
 			Mark(MARK_CHANGE);
+		if (Cloak != UNCLOAKED) {
+			Do_Uncloak();
+		}
 		}
 	}
 
@@ -2027,6 +2039,9 @@ void TechnoClass::AI(void)
 	*/
 	if (FlasherClass::Process()) {
 		Mark(MARK_CHANGE);
+		if (Cloak != UNCLOAKED) {
+			Do_Uncloak();
+		}
 	}
 }
 
@@ -2147,11 +2162,9 @@ FireErrorType TechnoClass::Can_Fire(TARGET target, int which) const
 	}
 
 	/*
-	**	If cloaked, then firing is disabled.
+	**	Allow cloaked units to fire their first shot immediately;
+	**	Fire_At() will trigger Do_Uncloak() upon firing.
 	*/
-	if (Cloak != UNCLOAKED) {
-		return(FIRE_CLOAKED);
-	}
 
 	return(FIRE_OK);
 }
@@ -2406,6 +2419,9 @@ BulletClass * TechnoClass::Fire_At(TARGET target, int which)
 		**	redrawn here.
 		*/
 		Mark(MARK_CHANGE);
+		if (Cloak != UNCLOAKED) {
+			Do_Uncloak();
+		}
 
 		/*
 		**	If a projectile was fired from a unit that is hidden in the darkness,
