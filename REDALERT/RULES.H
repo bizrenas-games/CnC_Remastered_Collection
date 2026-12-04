@@ -619,6 +619,8 @@ class RulesClass {
 		**	growth steps.
 		*/
 		fixed GrowthRate;
+		fixed SpreadRate;
+		fixed MineSpreadRate;
 
 		/*
 		**	This specifies the number of minutes between each shroud regrowth process.

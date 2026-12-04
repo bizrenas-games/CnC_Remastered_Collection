@@ -492,8 +492,14 @@ void TerrainClass::AI(void)
 
 	ObjectClass::AI();
 
-	if ((*this == TERRAIN_MINE) && (Frame % (Rule.GrowthRate * TICKS_PER_MINUTE)) == 0) {
-		Map[::As_Cell(As_Target())].Spread_Tiberium(true);
+	int spread_ticks = max((int)(Rule.MineSpreadRate * TICKS_PER_MINUTE), 1);
+	if ((*this == TERRAIN_MINE) && (Frame % spread_ticks) == 0) {
+		CellClass & mine_cell = Map[::As_Cell(As_Target())];
+		for (int spawned = 0; spawned < 5; spawned++) {
+			if (!mine_cell.Spread_Tiberium(true)) {
+				break;
+			}
+		}
 	}
 	if (StageClass::Graphic_Logic()) {
 		Mark();

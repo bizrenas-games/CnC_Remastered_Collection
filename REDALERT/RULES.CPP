@@ -198,7 +198,9 @@ RulesClass::RulesClass(void) :
 	ProneDamageBias(fixed::_1_2),
 	QuakeDamagePercent(".33"),
 	QuakeChance(".2"),
-	GrowthRate(2),
+	GrowthRate(1),
+	SpreadRate(5),
+	MineSpreadRate(1),
 	ShroudRate(4),
 	CrateTime(10),
 	TimerWarning(2),
@@ -476,6 +478,8 @@ bool RulesClass::General(CCINIClass & ini)
 		GoldValue = ini.Get_Int(GENERAL, "GoldValue", GoldValue);
 		Gravity = ini.Get_Int(GENERAL, "Gravity", Gravity);
 		GrowthRate = ini.Get_Fixed(GENERAL, "GrowthRate", GrowthRate);
+		SpreadRate = ini.Get_Fixed(GENERAL, "SpreadRate", SpreadRate);
+		MineSpreadRate = ini.Get_Fixed(GENERAL, "MineSpreadRate", MineSpreadRate);
 		HomingScatter = ini.Get_Lepton(GENERAL, "HomingScatter", HomingScatter);
 		Incoming = ini.Get_MPHType(GENERAL, "Incoming", MPH_IMMOBILE);
 		IronCurtainDuration = ini.Get_Fixed(GENERAL, "IronCurtain", IronCurtainDuration);

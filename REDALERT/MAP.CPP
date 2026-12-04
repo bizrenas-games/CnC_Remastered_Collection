@@ -1022,100 +1022,98 @@ void MapClass::Logic(void)
 	if (!Rule.IsTGrowth && !Rule.IsTSpread) return;
 
 	/*
-	**	Scan another block of the map in order to accumulate the potential
-	**	Tiberium cells that can grow or spread.
+	**	Scan another block of the map for Tiberium growth using Rule.GrowthRate.
 	*/
-	int subcount = MAP_CELL_TOTAL / (Rule.GrowthRate * TICKS_PER_MINUTE);
-
-	/*
-	** Use the Tiberium setting as a multiplier on growth rate. ST - 7/1/2020 3:05PM
-	*/
-	if (Session.Type == GAME_GLYPHX_MULTIPLAYER) {
-		if (Session.Options.Tiberium > 1) {
+	if (Rule.IsTGrowth) {
+		int growth_ticks = max((int)(Rule.GrowthRate * TICKS_PER_MINUTE), 1);
+		int subcount = MAP_CELL_TOTAL / growth_ticks;
+		if (Session.Type == GAME_GLYPHX_MULTIPLAYER && Session.Options.Tiberium > 1) {
 			subcount *= Session.Options.Tiberium;
 		}
-	}		 
+		subcount = max(subcount, 1);
 
-	subcount = max(subcount, 1);
-	int index;
-	for (index = TiberiumScan; index < MAP_CELL_TOTAL; index++) {
-		CELL cell = index;
-		if (In_Radar(cell)) {
-			CellClass * ptr = &(*this)[cell];
-
-			/*
-			**	Tiberium cells can grow.
-			*/
-			if (ptr->Can_Tiberium_Grow()) {
-
-				/*
-				**	Either replace an existing recorded cell value or add the new cell value to
-				**	the list.
-				*/
-				if (Random_Pick(0, TiberiumGrowthExcess) <= TiberiumGrowthCount) {
-					if (TiberiumGrowthCount < sizeof(TiberiumGrowth)/sizeof(TiberiumGrowth[0])) {
-						TiberiumGrowth[TiberiumGrowthCount++] = cell;
-					} else {
-						TiberiumGrowth[Random_Pick(0, TiberiumGrowthCount-1)] = cell;
+		int index;
+		for (index = TiberiumScan; index < MAP_CELL_TOTAL; index++) {
+			CELL cell = index;
+			if (In_Radar(cell)) {
+				CellClass * ptr = &(*this)[cell];
+				if (ptr->Can_Tiberium_Grow()) {
+					if (Random_Pick(0, TiberiumGrowthExcess) <= TiberiumGrowthCount) {
+						if (TiberiumGrowthCount < sizeof(TiberiumGrowth)/sizeof(TiberiumGrowth[0])) {
+							TiberiumGrowth[TiberiumGrowthCount++] = cell;
+						} else {
+							TiberiumGrowth[Random_Pick(0, TiberiumGrowthCount-1)] = cell;
+						}
 					}
+					TiberiumGrowthExcess++;
 				}
-				TiberiumGrowthExcess++;
 			}
 
-			/*
-			**	Heavy Tiberium growth can spread.
-			*/
-			if (ptr->Can_Tiberium_Spread()) {
-				/*
-				**	Either replace an existing recorded cell value or add the new cell value to
-				**	the list.
-				*/
-				if (Random_Pick(0, TiberiumSpreadExcess) <= TiberiumSpreadCount) {
-					if (TiberiumSpreadCount < ARRAY_SIZE(TiberiumSpread)) {
-						TiberiumSpread[TiberiumSpreadCount++] = cell;
-					} else {
-						TiberiumSpread[Random_Pick(0, TiberiumSpreadCount-1)] = cell;
-					}
-				}
-				TiberiumSpreadExcess++;
-			}
+			subcount--;
+			if (subcount == 0) break;
 		}
+		TiberiumScan = index;
 
-		subcount--;
-		if (subcount == 0) break;
+		if (TiberiumScan >= MAP_CELL_TOTAL) {
+			TiberiumScan = 0;
+
+			if (TiberiumGrowthCount) {
+				for (int i = 0; i < TiberiumGrowthCount; i++) {
+					CELL cell = TiberiumGrowth[i];
+					CellClass * newcell = &(*this)[cell];
+					newcell->Grow_Tiberium();
+				}
+			}
+			TiberiumGrowthCount = 0;
+			TiberiumGrowthExcess = 0;
+		}
 	}
-	TiberiumScan = index;
 
 	/*
-	**	When the entire map has been processed, proceed with tiberium (ore) growth
-	**	and spread action.
+	**	Scan another block of the map for Tiberium spread using Rule.SpreadRate.
 	*/
-	if (TiberiumScan >= MAP_CELL_TOTAL) {
-		TiberiumScan = 0;
-
-		/*
-		**	Growth logic.
-		*/
-		if (TiberiumGrowthCount) {
-			for (int i = 0; i < TiberiumGrowthCount; i++) {
-				CELL cell = TiberiumGrowth[i];
-				CellClass * newcell = &(*this)[cell];
-				newcell->Grow_Tiberium();
-			}
+	if (Rule.IsTSpread) {
+		static CELL TiberiumSpreadScan = 0;
+		int spread_ticks = max((int)(Rule.SpreadRate * TICKS_PER_MINUTE), 1);
+		int subcount = MAP_CELL_TOTAL / spread_ticks;
+		if (Session.Type == GAME_GLYPHX_MULTIPLAYER && Session.Options.Tiberium > 1) {
+			subcount *= Session.Options.Tiberium;
 		}
-		TiberiumGrowthCount = 0;
-		TiberiumGrowthExcess = 0;
+		subcount = max(subcount, 1);
 
-		/*
-		**	Spread logic.
-		*/
-		if (TiberiumSpreadCount) {
-			for (int i = 0; i < TiberiumSpreadCount; i++) {
-				Map[TiberiumSpread[i]].Spread_Tiberium();
+		int index;
+		for (index = TiberiumSpreadScan; index < MAP_CELL_TOTAL; index++) {
+			CELL cell = index;
+			if (In_Radar(cell)) {
+				CellClass * ptr = &(*this)[cell];
+				if (ptr->Can_Tiberium_Spread()) {
+					if (Random_Pick(0, TiberiumSpreadExcess) <= TiberiumSpreadCount) {
+						if (TiberiumSpreadCount < ARRAY_SIZE(TiberiumSpread)) {
+							TiberiumSpread[TiberiumSpreadCount++] = cell;
+						} else {
+							TiberiumSpread[Random_Pick(0, TiberiumSpreadCount-1)] = cell;
+						}
+					}
+					TiberiumSpreadExcess++;
+				}
 			}
+
+			subcount--;
+			if (subcount == 0) break;
 		}
-		TiberiumSpreadCount = 0;
-		TiberiumSpreadExcess = 0;
+		TiberiumSpreadScan = index;
+
+		if (TiberiumSpreadScan >= MAP_CELL_TOTAL) {
+			TiberiumSpreadScan = 0;
+
+			if (TiberiumSpreadCount) {
+				for (int i = 0; i < TiberiumSpreadCount; i++) {
+					Map[TiberiumSpread[i]].Spread_Tiberium();
+				}
+			}
+			TiberiumSpreadCount = 0;
+			TiberiumSpreadExcess = 0;
+		}
 	}
 }
 
