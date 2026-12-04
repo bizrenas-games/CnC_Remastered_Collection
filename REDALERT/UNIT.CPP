@@ -3006,23 +3006,52 @@ int UnitClass::Mission_Harvest(void)
 		**	Find and head to refinery.
 		*/
 		case FINDHOME:
-			if (!Target_Legal(NavCom)) {
-
+			{
 				/*
-				**	Find best refinery.
+				**	Find best refinery and prioritize closer harvesters over distant ones.
 				*/
 				BuildingClass * nearest = Find_Best_Refinery();
-
-				/*
-				**	Since the refinery said it was ok to load, establish radio
-				**	contact with the refinery and then await docking orders.
-				*/
-				if (nearest != NULL && Transmit_Message(RADIO_HELLO, nearest) == RADIO_ROGER) {
-					Status = HEADINGHOME;
-					if (nearest->House == PlayerPtr && (PlayerPtr->Capacity - PlayerPtr->Tiberium) < 300 && PlayerPtr->Capacity > 500 && (PlayerPtr->ActiveBScan & (STRUCTF_REFINERY | STRUCTF_CONST))) {
-						Speak(VOX_NEED_MO_CAPACITY);
+				if (nearest != NULL) {
+					if (nearest->In_Radio_Contact() && !nearest->Is_Something_Attached()) {
+						TechnoClass * holder = nearest->Contact_With_Whom();
+						if (holder != NULL && holder != this &&
+							holder->What_Am_I() == RTTI_UNIT &&
+							*((UnitClass *)holder) == UNIT_HARVESTER &&
+							!holder->IsTethered &&
+							holder->Mission == MISSION_ENTER &&
+							Distance(nearest) + 0x0180 < holder->Distance(nearest)) {
+							holder->Transmit_Message(RADIO_OVER_OUT);
+							holder->Assign_Mission(MISSION_HARVEST);
+							holder->Assign_Target(holder->As_Target());
+						}
 					}
-				} else {
+
+					bool closer_waiting = false;
+					if (!nearest->In_Radio_Contact()) {
+						int my_dist = Distance(nearest);
+						for (int i = 0; i < Units.Count(); i++) {
+							UnitClass const * other = Units.Ptr(i);
+							if (other != NULL && other != this && other->IsActive && !other->IsInLimbo &&
+								other->House == House && *other == UNIT_HARVESTER &&
+								other->Mission == MISSION_HARVEST && other->Status == FINDHOME &&
+								!other->In_Radio_Contact() &&
+								other->Distance(nearest) + 0x0100 < my_dist) {
+								closer_waiting = true;
+								break;
+							}
+						}
+					}
+
+					if (!closer_waiting && Transmit_Message(RADIO_HELLO, nearest) == RADIO_ROGER) {
+						Status = HEADINGHOME;
+						if (nearest->House == PlayerPtr && (PlayerPtr->Capacity - PlayerPtr->Tiberium) < 300 && PlayerPtr->Capacity > 500 && (PlayerPtr->ActiveBScan & (STRUCTF_REFINERY | STRUCTF_CONST))) {
+							Speak(VOX_NEED_MO_CAPACITY);
+						}
+						break;
+					}
+				}
+
+				if (!Target_Legal(NavCom)) {
 					ScenarioInit++;
 					nearest = Find_Best_Refinery();
 					ScenarioInit--;
