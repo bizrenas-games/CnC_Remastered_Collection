@@ -1870,6 +1870,9 @@ extern "C" __declspec(dllexport) bool __cdecl CNC_Get_Start_Game_Info(uint64 pla
 	if (!DLLExportClass::Set_Player_Context(player_id)) {
 		return false;
 	}
+	if (PlayerPtr == NULL) {
+		return true;
+	}
 	
 	start_location_waypoint_index = PlayerPtr->StartLocationOverride;
 	return true;

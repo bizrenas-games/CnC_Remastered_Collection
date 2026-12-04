@@ -165,7 +165,7 @@ bool Start_Scenario(char *root, bool briefing)
  *=============================================================================================*/
 void Set_Scenario_Difficulty(int difficulty)
 {
-	if (GameToPlay == GAME_NORMAL) {
+	if (GameToPlay == GAME_NORMAL && PlayerPtr != NULL) {
 		switch (difficulty) {
 			case 0:
 				PlayerPtr->Assign_Handicap(DIFF_EASY);
