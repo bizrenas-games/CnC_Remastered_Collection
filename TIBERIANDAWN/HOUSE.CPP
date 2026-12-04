@@ -2924,6 +2924,9 @@ bool HouseClass::Place_Object(RTTIType type, CELL cell)
 					**	placed by way of a remote event.
 					*/
 					if (tech->What_Am_I() != RTTI_BUILDING || ((BuildingClass *)tech)->Passes_Proximity_Check(cell)) {
+						if (builder->In_Radio_Contact() && builder->What_Am_I() == RTTI_BUILDING && *(BuildingClass *)builder == STRUCT_CONST) {
+							builder->Transmit_Message(RADIO_OVER_OUT);
+						}
 						builder->Transmit_Message(RADIO_HELLO, tech);
 						if (tech->Unlimbo(Cell_Coord(cell))) {
 							factory->Completed();

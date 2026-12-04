@@ -4462,7 +4462,7 @@ BuildingClass * BuildingTypeClass::Who_Can_Build_Me(bool intheory, bool legal, H
 				building->Mission != MISSION_DECONSTRUCTION &&
 				((1L << building->ActLike) & Ownable) &&
 				(!legal || building->House->Can_Build(Type, building->ActLike)) &&
-				(intheory || !building->In_Radio_Contact())) {
+				(intheory || !building->In_Radio_Contact() || *building == STRUCT_CONST)) {
 			return(building);
 		}
 	}
