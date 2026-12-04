@@ -1,3 +1,8 @@
+> **Notice:** This is an unofficial modified version of [electronicarts/CnC_Remastered_Collection](https://github.com/electronicarts/CnC_Remastered_Collection), modified on **2026-10** under GPL v3.
+
+### Changes
+
+
 # Command & Conquer Remastered Collection
 
 This repository includes source code for TiberianDawn.dll, RedAlert.dll and the Map Editor for the Command & Conquer Remastered Collection. This release provides support to the [Steam Workshop](https://steamcommunity.com/workshop/browse/?appid=1213210) for the C&C Remaster Collection.
