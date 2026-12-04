@@ -2358,8 +2358,9 @@ BulletClass * TechnoClass::Fire_At(TARGET target, int which)
 			bullet->Strength = (short)firepower;
 		} else {
 			delete bullet;
+			bullet = NULL;
 		}
-		if (!bullet->Class->IsFueled) {
+		if (bullet && !bullet->Class->IsFueled) {
 			IsInRecoilState = true;
 		}
 		Arm = Rearm_Delay(IsSecondShot);
