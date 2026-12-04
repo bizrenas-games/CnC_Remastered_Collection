@@ -3076,15 +3076,9 @@ int UnitClass::Mission_Harvest(void)
 		**	no where to go.
 		*/
 		case GOINGTOIDLE:
-			if (IsUseless) {
-				if (House->ActiveBScan & STRUCTF_REPAIR) {
-					Assign_Mission(MISSION_REPAIR);
-				} else {
-					Assign_Mission(MISSION_HUNT);
-				}
-			}
-			Assign_Mission(MISSION_GUARD);
-			break;
+			Status = LOOKING;
+			IsUseless = false;
+			return(TICKS_PER_SECOND * 5);
 
 	}
 	return(MissionControl[Mission].Normal_Delay() + Random_Pick(0, 2));
