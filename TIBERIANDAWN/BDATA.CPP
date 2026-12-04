@@ -4107,7 +4107,7 @@ void BuildingTypeClass::One_Time(void)
 		{STRUCT_PUMP,		BSTATE_IDLE,			0,	14,4},
 		{STRUCT_RADAR,		BSTATE_IDLE,			0,	16,4},
 		{STRUCT_REFINERY,	BSTATE_ACTIVE,			12,7,	4},	// Docking phase.
-		{STRUCT_REFINERY,	BSTATE_AUX1,			19,5,	4},	// Siphoning phase.
+		{STRUCT_REFINERY,	BSTATE_AUX1,			19,5,	1},	// Siphoning phase.
 		{STRUCT_REFINERY,	BSTATE_AUX2,			24,6,	4},	// Undocking phase.
 		{STRUCT_REFINERY,	BSTATE_IDLE,			0,	6,	4},	// Idle phase.
 		{STRUCT_REFINERY,	BSTATE_FULL,			6,	6,	4},	// Flashing lights
