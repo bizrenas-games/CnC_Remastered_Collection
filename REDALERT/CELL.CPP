@@ -3124,7 +3124,7 @@ bool CellClass::Spread_Tiberium(bool forced)
 
 		if (newcell != NULL && newcell->Can_Tiberium_Germinate()) {
 			new OverlayClass(Random_Pick(OVERLAY_GOLD1, OVERLAY_GOLD4), newcell->Cell_Number());
-			newcell->OverlayData = 0;
+			newcell->OverlayData = forced ? Random_Pick(1, 6) : 0;
 			return(true);
 		}
 	}
