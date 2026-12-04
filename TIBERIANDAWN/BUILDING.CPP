@@ -1239,6 +1239,7 @@ void BuildingClass::AI(void)
 			}
 		}			
 		
+		IsSurvivorless = true;
 		SabotagedType = Class->Type;
 		int damage = 5000;
 		Take_Damage(damage, 0, WARHEAD_FIRE, As_Techno(WhomToRepay));
