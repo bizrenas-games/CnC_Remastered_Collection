@@ -4663,6 +4663,7 @@ void BuildingClass::Enter_Idle_Mode(bool initial)
 
 
 	if (!initial || ScenarioInit || Debug_Map) {
+		Assign_Target(TARGET_NONE);
 		Begin_Mode(BSTATE_IDLE);
 		mission = MISSION_GUARD;
 	} else {

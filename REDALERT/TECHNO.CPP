@@ -159,7 +159,7 @@ const char* NewName[] = {
 	"Scout Ant",	  			"Kundschafter-Ameise",
 	"Warrior Ant",    		"Krieger-Ameise",
 	"Fire Ant",	  				"Feuer-Ameise",
-	"Queen Ant",	  			"Ameisenk”nigin",
+	"Queen Ant",	  			"AmeisenkÂ”nigin",
 	"ATS",						"Angriffs-U-Boot",
 	"Tesla Tank",	  			"Telsapanzer",
 	"Volkov",  					"Modell Volkov",
@@ -175,7 +175,7 @@ const char* NewName[] = {
 #ifdef FRENCH
 const char* NewName[] = {
 	"Scout Ant",	  			"Fourmi de Reconnaissance",
-	"Warrior Ant",    		"Fourmi GuerriŠre",
+	"Warrior Ant",    		"Fourmi GuerriÂŠre",
 	"Fire Ant",	  				"Fourmi Lance-Flammes",
 	"Queen Ant",	  			"Reine des Fourmis",
 	"ATS", 						"SMTA",
@@ -183,9 +183,9 @@ const char* NewName[] = {
 	"Volkov",  					"Volkov",
 	"Chitzkoi", 				"Cyber-Chien",
 	"Stavros",					"Stavros",
-	"F-A Longbow",				"HAA (H‚licoptŠre d'Assaut Avanc‚)",
-	"Civilian Specialist",	"Sp‚cialiste Civil",
-	"Alloy Facility",			"Usine M‚tallurgique",
+	"F-A Longbow",				"HAA (HÂ‚licoptÂŠre d'Assaut AvancÂ‚)",
+	"Civilian Specialist",	"SpÂ‚cialiste Civil",
+	"Alloy Facility",			"Usine MÂ‚tallurgique",
 	NULL,
 	};
 
@@ -3564,7 +3564,7 @@ ActionType TechnoClass::What_Action(ObjectClass const * object) const
 					int primary = What_Weapon_Should_I_Use(object->As_Target());
 					WeaponTypeClass const * weapon = (primary == 0) ? Techno_Type_Class()->PrimaryWeapon : Techno_Type_Class()->SecondaryWeapon;
 					if ((object->What_Am_I() != RTTI_AIRCRAFT) ||
-						((weapon != NULL) && weapon->Bullet->IsAntiAircraft) ||
+						((weapon != NULL) && weapon->Bullet != NULL && weapon->Bullet->IsAntiAircraft) ||
 						(object->Is_Techno() && (((TechnoClass *)object)->Height == 0))) {
 						if (Can_Player_Move() || In_Range(object, primary)) {
 							if (In_Range(object, primary) || (What_Am_I() == RTTI_INFANTRY && ((InfantryClass *)this)->Class->IsCapture && object->What_Am_I() == RTTI_BUILDING && object->Can_Capture())) {
@@ -3631,9 +3631,9 @@ ActionType TechnoClass::What_Action(CELL cell) const
 	bool shiftdown = DLL_Export_Get_Input_Key_State(KN_LSHIFT);
 
 	/*
-	**	Disable recognizing the <CTRL> key forced fire option when dealing with buildings.
+	**	Allow <CTRL> key forced fire option for buildings as well.
 	*/
-	if (What_Am_I() == RTTI_BUILDING) ctrldown = false;
+//	if (What_Am_I() == RTTI_BUILDING) ctrldown = false;
 
 	/*
 	**	Disable recognizing the <CTRL> key forced fire option when dealing with submarines.
@@ -3661,7 +3661,7 @@ ActionType TechnoClass::What_Action(CELL cell) const
 
 // To be fixed for firing on ore by accounting for ore and ignoring the overlay in that case.
 
-		if (optr == NULL || (optr->IsWall && (whead->IsWallDestroyer || (whead->IsWoodDestroyer && optr->IsWooden)))) {
+		if (optr == NULL || (optr->IsWall && whead != NULL && (whead->IsWallDestroyer || (whead->IsWoodDestroyer && optr->IsWooden)))) {
 			int primary = What_Weapon_Should_I_Use(::As_Target(cell));
 			if (Can_Player_Move() || In_Range(::As_Target(cell), primary)) {
 				return(ACTION_ATTACK);
