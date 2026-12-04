@@ -1117,7 +1117,8 @@ int AircraftClass::Mission_Unload(void)
 						if (foot != NULL && foot->Team && foot->Team->Class->Origin != -1) {
 							Assign_Destination(::As_Target(Scen.Waypoint[foot->Team->Class->Origin]));
 						} else {
-							Assign_Destination(New_LZ(::As_Target(Scen.Waypoint[WAYPT_REINF])));
+							TARGET fallback = Target_Legal(NavCom) ? NavCom : ::As_Target(Scen.Waypoint[WAYPT_REINF]);
+							Assign_Destination(New_LZ(fallback));
 							if (Team.Is_Valid()) {
 								Team->Assign_Mission_Target(NavCom);
 							}
@@ -1160,7 +1161,10 @@ int AircraftClass::Mission_Unload(void)
 			**	transition to the unloading phase.
 			*/
 			case LAND_ON_LZ:
-				if (IsTakingOff) {
+				if (IsTakingOff || (!Is_LZ_Clear(NavCom) && Height > 0)) {
+					if (!IsTakingOff && Target_Legal(NavCom)) {
+						Assign_Destination(New_LZ(NavCom));
+					}
 					Status = TAKE_OFF;
 				} else {
 					if (Process_Landing()) {
@@ -1276,6 +1280,29 @@ bool AircraftClass::Is_LZ_Clear(TARGET target) const
 	}
 
 	if (!Map[cell].Is_Clear_To_Move(SPEED_TRACK, false, false)) return(false);
+
+	/*
+	**	Prevent multiple helicopters from claiming and landing on the exact same cell.
+	*/
+	if (!Class->IsFixedWing) {
+		for (int index = 0; index < Aircraft.Count(); index++) {
+			AircraftClass const * other = Aircraft.Ptr(index);
+			if (other == NULL || other == this || !other->IsActive || other->IsInLimbo || other->Class->IsFixedWing) {
+				continue;
+			}
+			if (other->Mission != MISSION_MOVE && other->Mission != MISSION_UNLOAD && other->Mission != MISSION_ENTER) {
+				continue;
+			}
+			if (Target_Legal(other->NavCom) && ::As_Cell(other->NavCom) == cell) {
+				int my_dist = Distance(target);
+				int other_dist = other->Distance(target);
+				if (other->Height < Height ||
+					(other->Height == Height && (other_dist < my_dist || (other_dist == my_dist && other->ID < ID)))) {
+					return(false);
+				}
+			}
+		}
+	}
 
 	return(true);
 }
@@ -1870,12 +1897,13 @@ int AircraftClass::Mission_Move(void)
 		**	Land on target.
 		*/
 		case LAND:
-			if (IsTakingOff) {
+			if (IsTakingOff || (!Is_LZ_Clear(NavCom) && Height > 0)) {
 				Assign_Destination(New_LZ(NavCom));
 				if (Team.Is_Valid()) {
 					Team->Assign_Mission_Target(NavCom);
 				}
 				Status = TAKE_OFF;
+				return(1);
 			}
 			if (Process_Landing()) {
 				if (MissionQueue == MISSION_NONE) {
